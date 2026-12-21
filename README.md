@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.png" alt="CLARITY HR System" width="360" />
+<img src="docs/images/clarity_logo_glass.gif" alt="CLARITY HR System" width="360" />
 
 ### Full-stack HR management platform with role-based access and privacy-first AI résumé screening
 
