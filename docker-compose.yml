@@ -1,0 +1,66 @@
+# CLARITY HR System - one command to run everything:   ./start.sh   (or: docker compose up -d --build)
+name: clarity-hr
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-clarity}
+      MYSQL_USER: ${DB_USER:-clarity}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env (run ./start.sh to generate one)}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./Backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=${DB_NAME:-clarity};User=${DB_USER:-clarity};Password=${DB_PASSWORD}"
+      Database__ServerVersion: "8.0.36-mysql"
+      Database__AutoMigrate: "true"
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env (run ./start.sh to generate one)}
+      Seed__OwnerName: ${OWNER_NAME:-Owner}
+      Seed__OwnerEmail: ${OWNER_EMAIL:-admin@clarity.example}
+      Seed__OwnerPassword: ${OWNER_PASSWORD:?Set OWNER_PASSWORD in .env}
+      Security__AllowRegistration: ${ALLOW_REGISTRATION:-true}
+      Security__TrustForwardedHeaders: "true"   # the API is only reachable through the nginx container
+      Cors__AllowedOrigins__0: ${PUBLIC_URL:-http://localhost:8080}
+      Ai__Ollama__BaseUrl: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      Ai__Ollama__Model: ${OLLAMA_MODEL:-gemma:2b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # No published port on purpose: only nginx talks to the API.
+
+  frontend:
+    build: ./Frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+
+  # Optional: run Ollama in Docker instead of on your machine.
+  #   docker compose --profile ai up -d --build
+  #   docker compose exec ollama ollama pull gemma:2b
+  #   and set OLLAMA_URL=http://ollama:11434 in .env
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  db-data:
+  ollama-data:

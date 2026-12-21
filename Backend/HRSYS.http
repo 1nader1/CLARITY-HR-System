@@ -1,0 +1,18 @@
+@HRSYS_HostAddress = http://localhost:5148
+
+### Health check
+GET {{HRSYS_HostAddress}}/health
+Accept: application/json
+
+### Sign in (copy the returned token into the Authorization header of the requests below)
+POST {{HRSYS_HostAddress}}/api/Auth/login
+Content-Type: application/json
+
+{
+  "email": "owner@example.com",
+  "password": "your-password"
+}
+
+### List employees (requires a token)
+GET {{HRSYS_HostAddress}}/api/Employees
+Authorization: Bearer <paste-token-here>

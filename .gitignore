@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------
+# Secrets & local configuration - NEVER commit these
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+secrets.json
+appsettings.*.local.json
+appsettings.Production.json
+
+# ---------------------------------------------------------------
+# .NET build output & tooling
+# ---------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+PublishProfiles/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.log
+TestResults/
+*.nupkg
+
+# ---------------------------------------------------------------
+# Node / Angular
+# ---------------------------------------------------------------
+node_modules/
+.angular/
+dist/
+tmp/
+out-tsc/
+coverage/
+npm-debug.log*
+yarn-error.log*
+
+# ---------------------------------------------------------------
+# Editors & OS
+# ---------------------------------------------------------------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db

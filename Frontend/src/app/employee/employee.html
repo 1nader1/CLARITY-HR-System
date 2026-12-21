@@ -1,0 +1,156 @@
+<div class="glass-dashboard-wrapper">
+  
+  <header class="page-header">
+    <h1>{{ 'EMPLOYEES.EMPLOYEE_LIST' | translate }}</h1>
+  </header>
+
+  @if (!showForm) {
+    <div class="glass-top-bar">
+      @if (isManager) {
+        <button class="glass-btn-add" (click)="openAddForm()">
+          <span class="plus-icon">+</span>
+          <span class="btn-text">{{ 'EMPLOYEES.ADD_NEW_BTN' | translate }}</span>
+        </button>
+      }
+
+      <div class="rows-selector">
+        <select class="glass-select-small" [ngModel]="itemsPerPage" (ngModelChange)="onItemsPerPageChange($event)">
+          <option [value]="6">6</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </div>
+    </div>
+  }
+
+  @if (showForm) {
+    <section class="form-section">
+      <div class="glass-card">
+        <h3>{{ isEditing ? ('EMPLOYEES.EDIT_TITLE' | translate) : ('EMPLOYEES.ADD_TITLE' | translate) }}</h3>
+        
+        <form #empForm="ngForm" (ngSubmit)="onSubmit(empForm)">
+          <div class="form-group-row">
+            <input type="text" name="name" [(ngModel)]="currentEmployee.name" 
+                   #name="ngModel" [placeholder]="'EMPLOYEES.NAME_PLACEHOLDER' | translate" required class="glass-input">
+            
+            <div class="input-wrapper" style="flex: 1;">
+              <input type="email" name="email" [(ngModel)]="currentEmployee.email" 
+                     #email="ngModel" [placeholder]="'EMPLOYEES.EMAIL_PLACEHOLDER' | translate" required email class="glass-input">
+              
+              @if (emailError) {
+                <small class="error-text">{{ 'EMPLOYEES.EMAIL_EXISTS_ERR' | translate }}</small>
+              }
+              @if (email.invalid && email.touched) {
+                <small class="error-text">{{ 'EMPLOYEES.EMAIL_INVALID_ERR' | translate }}</small>
+              }
+            </div>
+          </div>
+          
+          <div class="form-group-row">
+            <select name="department" [(ngModel)]="currentEmployee.department" 
+                    required (change)="onDepartmentChange()" class="glass-input">
+              <option value="" disabled selected>{{ 'EMPLOYEES.DEPT_PLACEHOLDER' | translate }}</option>
+              @for (dept of departments; track dept) {
+                <option [value]="dept">{{ dept }}</option>
+              }
+            </select>
+
+            <select name="position" [(ngModel)]="currentEmployee.position" 
+                    required [disabled]="!currentEmployee.department" class="glass-input">
+              <option value="" disabled selected>{{ 'EMPLOYEES.POSITION_PLACEHOLDER' | translate }}</option>
+              @for (pos of filteredPositions; track pos) {
+                <option [value]="pos">{{ pos }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group-row">
+            <input type="number" name="salary" [(ngModel)]="currentEmployee.salary" 
+                   #salary="ngModel" [placeholder]="'EMPLOYEES.SALARY_PLACEHOLDER' | translate" 
+                   required min="1" class="glass-input" style="width: 50%;">
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="glass-btn primary-glass" [disabled]="empForm.invalid">
+              {{ isEditing ? ('EMPLOYEES.UPDATE_BTN' | translate) : ('EMPLOYEES.SAVE_BTN' | translate) }}
+            </button>
+            <button type="button" class="glass-btn secondary-glass" (click)="resetForm()">
+              {{ 'EMPLOYEES.CANCEL_BTN' | translate }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  }
+
+  <section class="table-section" [hidden]="showForm">
+    <div class="glass-table-wrapper">
+      <table class="glass-table">
+        <thead>
+          <tr>
+            <th>{{ 'EMPLOYEES.TABLE_NAME' | translate }}</th>
+            <th>{{ 'EMPLOYEES.TABLE_EMAIL' | translate }}</th>
+            <th>{{ 'EMPLOYEES.TABLE_DEPARTMENT' | translate }}</th>
+            <th>{{ 'EMPLOYEES.TABLE_POSITION' | translate }}</th>
+            @if (isManager) {
+              <th>{{ 'EMPLOYEES.TABLE_SALARY' | translate }}</th>
+              <th>{{ 'EMPLOYEES.TABLE_ACTIONS' | translate }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (emp of paginatedEmployees; track emp.id) {
+            <tr>
+              <td>{{ emp.name }}</td>
+              <td>{{ emp.email }}</td>
+              <td>{{ emp.department }}</td>
+              <td>{{ emp.position }}</td>
+              @if (isManager) {
+                <td>{{ emp.salary | currency:'JD ' }}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="glass-action-btn edit-btn" (click)="editEmployee(emp)">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                        <path d="m15 5 4 4"></path>
+                      </svg>
+                    </button>
+                    <button class="glass-action-btn delete-btn" (click)="deleteEmployee(emp.id)">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                  </div>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="isManager ? 6 : 4" class="empty-msg">{{ 'EMPLOYEES.EMPTY_MSG' | translate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    
+    @if (totalPages > 1) {
+      <div class="google-pagination">
+        <button class="page-nav-btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          {{ 'EMPLOYEES.PREVIOUS' | translate }}
+        </button>
+    
+        <div class="page-numbers">
+          @for (page of pagesArray; track page) {
+            <button class="page-num-btn" [class.active]="page === currentPage" (click)="changePage(page)">
+              {{ page }}
+            </button>
+          }
+        </div>
+    
+        <button class="page-nav-btn" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">
+          {{ 'EMPLOYEES.NEXT' | translate }}
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    }
+  </section>
+</div>
