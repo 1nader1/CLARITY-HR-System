@@ -11,7 +11,7 @@
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-<img src="docs/images/preview.png" alt="CLARITY HR System preview" width="860" />
+<img src="docs/images/1a.png" alt="CLARITY HR System preview" width="860" />
 
 </div>
 
